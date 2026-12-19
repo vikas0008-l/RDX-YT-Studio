@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RDX AI Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#07080d;--panel2:#151828;--line:#2a3050;--violet:#9b5cff;--mag:#ff2bd6;--cyan:#19e6ff;--green:#39ff88;--red:#ff2d55;--text:#f2f4ff;--dim:#aab2d4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+html,body{margin:0;color:var(--text);font-family:Bahnschrift,"Segoe UI",Roboto,system-ui,sans-serif;font-size:16px}
+body{background:linear-gradient(rgba(7,8,13,.45),rgba(7,8,13,.70)),url(bg.jpg) center/cover fixed no-repeat;min-height:100dvh;padding:0 0 calc(84px + env(safe-area-inset-bottom,0))}
+header{position:sticky;top:0;z-index:20;background:rgba(7,8,13,.78);backdrop-filter:blur(12px);padding:calc(12px + env(safe-area-inset-top,0)) 16px 12px;display:flex;align-items:center;gap:12px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--mag),var(--violet),var(--cyan),var(--green),var(--mag));background-size:300% 100%;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+@media(prefers-reduced-motion:reduce){header::after{animation:none}}
+.logo{width:42px;height:42px;border-radius:12px;object-fit:cover;border:1px solid #fff4}
+h1{font-size:18px;margin:0;line-height:1.15}.sub{font-size:12px;color:var(--dim)}.grow{flex:1;min-width:0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--dim)}.dot.ok{background:var(--green);box-shadow:0 0 10px var(--green)}.dot.bad{background:var(--red);box-shadow:0 0 10px var(--red)}
+main{padding:14px;max-width:560px;margin:0 auto}section[hidden]{display:none}
+.card{background:rgba(14,16,24,.80);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:16px}
+label{display:block;margin:14px 0 6px;color:var(--dim);font-size:14px}
+input[type=url],input[type=text]{width:100%;min-height:54px;background:rgba(7,8,13,.7);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:0 14px;font:inherit}
+button{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:14px;min-height:50px;padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:scale(.97)}button:disabled{opacity:.55}
+button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center}.row>input{flex:1;min-width:0}
+.go{width:100%;margin-top:14px;min-height:58px;background:var(--mag);border-color:var(--mag);color:#07080d;font-weight:800;font-size:18px}
+.status{min-height:54px;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(7,8,13,.7);white-space:pre-wrap;word-break:break-word;font-size:14px}
+.status.ok{border-color:var(--green)}.status.bad{border-color:var(--red);color:#ffb3c1}
+video{width:100%;max-height:56vh;background:#000;border-radius:14px}audio{width:100%}
+.hd{margin:4px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.item .nm{flex:1;min-width:0;font-size:14px;word-break:break-word}.item small{display:block;color:var(--dim);margin-top:2px}
+.item button{min-height:44px;padding:6px 12px}.b-del{border-color:var(--red);color:var(--red)}.b-play{border-color:var(--cyan);color:var(--cyan)}
+.empty{color:var(--dim);text-align:center;padding:14px 4px;font-size:14px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btns .go{margin:0}.b-t{border-color:var(--cyan);color:var(--cyan)}
+.msg{margin:12px 0;font-size:14px;min-height:20px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(3,1fr);background:rgba(14,16,24,.88);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{border:0;border-radius:0;background:none;min-height:64px;color:var(--dim);flex-direction:column;font-size:12px}nav button.on{color:var(--cyan)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--green);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="icon-192.png" alt="RDX AI Studio">
+  <div class="grow"><h1>🚀 RDX AI Studio</h1><div class="sub">Clean Portable Edition</div></div>
+  <span class="dot" id="dot"></span>
+</header>
+<main>
+  <section id="t-video"></section>
+  <section id="t-audio" hidden></section>
+  <section id="t-bridge" hidden>
+    <div class="card">
+      <label for="url" style="margin-top:0">Backend URL (ngrok)</label>
+      <input id="url" type="url" inputmode="url" placeholder="https://xxxx.ngrok-free.dev" autocomplete="off">
+      <div class="btns"><button class="go" id="save">Save</button><button class="b-t" id="test">Test connection</button></div>
+      <div class="msg" id="cmsg"></div>
+    </div>
+  </section>
+</main>
+<nav>
+  <button data-v="video" class="on"><span style="font-size:22px">🎬</span>Video</button>
+  <button data-v="audio"><span style="font-size:22px">🎵</span>Audio</button>
+  <button data-v="bridge"><span style="font-size:22px">🔌</span>Bridge</button>
+</nav>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg=Object.assign({url:''},LS.get('ras2_cfg',{}));
+let lib=LS.get('ras2_lib',[]);
+const base=()=>cfg.url.trim().replace(/\/+$/,'');
+const WEBH={'ngrok-skip-browser-warning':'1'};
+const NATH={'ngrok-skip-browser-warning':'1','User-Agent':'RDXAIStudio/1.0'};
+const FS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem;
+const saveLib=()=>LS.set('ras2_lib',lib);
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmtSize(b){if(!b)return'';return b<1048576?(b/1024).toFixed(0)+' KB':(b/1048576).toFixed(1)+' MB'}
+
+/* ---- tabs, same layout as the Gradio studio ---- */
+const T={
+  video:{label:'Video Link (YouTube/Instagram/Shorts)',btn:'Download Video',out:'Downloaded Video'},
+  audio:{label:'Audio Link',btn:'Download Audio',out:'Downloaded File'}
+};
+Object.keys(T).forEach(k=>{
+  const t=T[k];
+  $('#t-'+k).innerHTML=`<div class="card">
+    <label style="margin-top:0">${t.label}</label>
+    <div class="row"><input id="${k}-link" type="url" inputmode="url" placeholder="https://" autocomplete="off"><button data-paste="${k}">Paste</button></div>
+    <button class="go" id="${k}-go">${t.btn}</button>
+    <label>Status</label><div class="status" id="${k}-st">Ready</div>
+    <label>${t.out}</label>
+    ${k==='video'?`<video id="${k}-pl" controls playsinline preload="metadata"></video>`:`<audio id="${k}-pl" controls preload="metadata"></audio>`}
+  </div>
+  <div class="hd"><b>Saved in app</b></div>
+  <div class="card" id="${k}-lib"></div>`;
+  $('#'+k+'-go').onclick=()=>go(k);
+});
+function st(k,t,c){const e=$('#'+k+'-st');e.textContent=t;e.className='status '+(c||'')}
+
+/* ---- backend helpers ---- */
+function remoteUrl(j,k){
+  try{const p=new URL(j.file_url,base()+'/');
+    return /^(127\.0\.0\.1|localhost|0\.0\.0\.0)$/.test(p.hostname)?base()+p.pathname+p.search:p.href}
+  catch(e){return base()+'/downloads/'+k+'/'+encodeURIComponent(j.filename)}
+}
+async function saveItem(k,j){
+  const remote=remoteUrl(j,k);
+  const ext=(j.filename.match(/\.[A-Za-z0-9]{2,4}$/)||[k==='audio'?'.mp3':'.mp4'])[0];
+  const stem=j.filename.replace(/\.[^.]+$/,'').replace(/[^\w\-]+/g,'_').slice(0,60)||'media';
+  const item={id:'M'+Date.now(),type:k,filename:j.filename,remote,t:Date.now()};
+  const fs=FS();
+  if(!fs)return item;                                   // plain browser: play from server
+  const path='media/'+k+'/'+Date.now()+'_'+stem+ext;
+  let h=null;
+  try{h=await fs.addListener('progress',e=>{if(e&&e.contentLength)st(k,'⬇ Saving in app… '+Math.round(e.bytes*100/e.contentLength)+'%')})}catch(e){}
+  try{
+    try{await fs.downloadFile({url:remote,path,directory:'DATA',recursive:true,progress:true,headers:NATH})}
+    catch(e1){
+      const r=await fetch(remote,{headers:WEBH});
+      if(!r.ok)throw new Error('File download failed ('+r.status+')');
+      const blob=await r.blob();
+      const b64=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(String(fr.result).split(',')[1]);fr.onerror=rej;fr.readAsDataURL(blob)});
+      await fs.writeFile({path,data:b64,directory:'DATA',recursive:true});
+    }
+  }finally{try{h&&h.remove&&h.remove()}catch(e){}}
+  const u=await fs.getUri({path,directory:'DATA'});
+  item.path=path;item.uri=u.uri;
+  try{item.size=(await fs.stat({path,directory:'DATA'})).size}catch(e){}
+  return item;
+}
+const srcOf=it=>(it.uri&&window.Capacitor&&Capacitor.convertFileSrc)?Capacitor.convertFileSrc(it.uri):it.remote;
+function play(k,it){const p=$('#'+k+'-pl');p.src=srcOf(it);p.load();const pr=p.play&&p.play();if(pr&&pr.catch)pr.catch(()=>{})}
+
+/* ---- download flow ---- */
+const busy={};
+async function go(k){
+  if(busy[k])return;
+  const url=$('#'+k+'-link').value.trim();
+  if(!/^https?:\/\//i.test(url)){toast('Paste a full link starting with http');return}
+  if(!cfg.url){show('bridge');toast('Add the backend URL first');return}
+  busy[k]=true;$('#'+k+'-go').disabled=true;
+  try{
+    st(k,'⏳ Server is downloading… keep the app open');
+    const r=await fetch(base()+'/api/v1/media',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},WEBH),body:JSON.stringify({url,type:k})});
+    if(!r.ok)throw new Error('Server answered '+r.status);
+    const j=await r.json();
+    if(!j.file_url||j.file_url==='#')throw new Error(j.message||'Download failed');
+    st(k,'✅ '+(j.message||'Downloaded')+'\n⬇ Saving in app…');
+    const item=await saveItem(k,j);
+    lib.unshift(item);saveLib();renderLib(k);play(k,item);
+    st(k,'✅ Saved in app:\n'+item.filename,'ok');
+    $('#'+k+'-link').value='';
+  }catch(e){
+    st(k,'❌ '+(e.message==='Failed to fetch'?'Cannot reach the backend. Check the URL, and that main.py and ngrok are running.':e.message),'bad');
+  }finally{busy[k]=false;$('#'+k+'-go').disabled=false}
+}
+
+/* ---- saved library ---- */
+function renderLib(k){
+  const l=lib.filter(x=>x.type===k),box=$('#'+k+'-lib');
+  box.innerHTML=l.length?l.map(x=>`<div class="item" data-id="${esc(x.id)}"><div class="nm">${esc(x.filename)}<small>${fmtSize(x.size)}</small></div><button class="b-play" data-a="play">▶ Play</button><button class="b-del" data-a="del">🗑</button></div>`).join(''):'<div class="empty">Nothing saved yet.</div>';
+}
+document.addEventListener('click',async e=>{
+  const pb=e.target.closest('[data-paste]');
+  if(pb){try{$('#'+pb.dataset.paste+'-link').value=await navigator.clipboard.readText()}catch(x){toast('Long-press the box and paste')}return}
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const row=b.closest('.item'),it=lib.find(x=>x.id===row.dataset.id);if(!it)return;
+  if(b.dataset.a==='play'){play(it.type,it);window.scrollTo({top:0,behavior:'smooth'})}
+  else{
+    try{const fs=FS();if(fs&&it.path)await fs.deleteFile({path:it.path,directory:'DATA'})}catch(x){}
+    lib=lib.filter(x=>x!==it);saveLib();renderLib(it.type);toast('Deleted');
+  }
+});
+
+/* ---- views + bridge ---- */
+function show(v){
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  ['video','audio','bridge'].forEach(n=>$('#t-'+n).hidden=n!==v);
+}
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
+async function ping(){
+  if(!base()){$('#dot').className='dot';return false}
+  try{const r=await fetch(base()+'/',{headers:WEBH});$('#dot').className='dot '+(r.ok?'ok':'bad');return r.ok}
+  catch(e){$('#dot').className='dot bad';return false}
+}
+$('#save').onclick=()=>{cfg.url=$('#url').value.trim();LS.set('ras2_cfg',cfg);toast('Saved');ping()};
+$('#test').onclick=async()=>{
+  cfg.url=$('#url').value.trim();const m=$('#cmsg');m.style.color='var(--dim)';m.textContent='Testing…';
+  const ok=await ping();m.style.color=ok?'var(--green)':'var(--red)';
+  m.textContent=ok?'Connected. Press Save to keep this URL.':'Cannot reach the backend. Check the URL, and that main.py and ngrok are running.';
+};
+
+/* ---- boot ---- */
+$('#url').value=cfg.url;
+renderLib('video');renderLib('audio');
+if(!cfg.url)show('bridge');else ping();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

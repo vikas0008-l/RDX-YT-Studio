@@ -1,0 +1,8 @@
+{
+  "appId": "com.rdxffyt.aistudio",
+  "appName": "RDX AI Studio",
+  "webDir": "www",
+  "backgroundColor": "#07080d",
+  "overrideUserAgent": "RDXAIStudio/1.0",
+  "server": { "androidScheme": "https" }
+}
